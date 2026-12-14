@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "hsb-manifest/0.1",
+  "generatedAt": "2026-12-14",
+  "files": {
+    "probes/probes.json": "sha256:b0863a1df1d4b26e6dff96cde6f3826592376d8de164a7648d7462b144e7b7bd",
+    "probes/controls.json": "sha256:fbd42e4de28c0d9e6c938f482a0b04a7e4153a74469793edad533a830f1c06d4"
+  }
+}

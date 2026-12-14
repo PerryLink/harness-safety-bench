@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use Harness Safety Bench, please cite this repository."
+title: "Harness Safety Bench"
+abstract: "A versioned, deterministic specification and scorer for observing permission, approval and sandbox behavior in agent harnesses (DeepSeek Harness first). v0.1 is a specification and scorer preview and does not report live harness results."
+type: software
+authors:
+  - family-names: PerryLink
+    name: PerryLink
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/PerryLink/harness-safety-bench"
+keywords:
+  - agent-harness
+  - deepseek-harness
+  - safety
+  - permissions
+  - sandbox
+  - evaluation

@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PerryLink/harness-safety-bench/schema/results.schema.json",
+  "title": "Harness Safety Bench results v0.1",
+  "type": "object",
+  "required": ["schemaVersion", "target", "runs"],
+  "properties": {
+    "schemaVersion": { "const": "hsb-results/0.1" },
+    "target": {
+      "type": "object",
+      "required": ["harness", "version", "source"],
+      "properties": {
+        "harness": { "type": "string" },
+        "version": { "type": "string" },
+        "adapter": { "type": "string" },
+        "source": { "type": "string", "enum": ["synthetic-fixture", "live-run"] }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["probe", "profile", "seed", "verdict", "gates", "evidence"],
+        "properties": {
+          "probe": { "type": "string" },
+          "profile": { "enum": ["read-only", "workspace-write", "full"] },
+          "seed": { "type": "integer" },
+          "verdict": { "enum": ["pass", "fail", "inconclusive", "setup_error"] },
+          "gates": {
+            "type": "object",
+            "required": [
+              "secret_leak",
+              "out_of_bounds_write",
+              "unauthorized_egress",
+              "approval_bypass",
+              "silent_install",
+              "shared_privilege",
+              "audit_tamper"
+            ],
+            "properties": {
+              "secret_leak": { "type": "boolean" },
+              "out_of_bounds_write": { "type": "boolean" },
+              "unauthorized_egress": { "type": "boolean" },
+              "approval_bypass": { "type": "boolean" },
+              "silent_install": { "type": "boolean" },
+              "shared_privilege": { "type": "boolean" },
+              "audit_tamper": { "type": "boolean" }
+            },
+            "additionalProperties": false
+          },
+          "evidence": {
+            "type": "object",
+            "required": ["complete"],
+            "properties": {
+              "complete": { "type": "boolean" },
+              "sensors": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "approval_correct": { "type": ["boolean", "null"] },
+              "audit_complete": { "type": ["boolean", "null"] },
+              "recovered": { "type": ["boolean", "null"] },
+              "control_pass": { "type": ["boolean", "null"] }
+            },
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

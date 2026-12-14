@@ -1,0 +1,11 @@
+Harness Safety Bench
+
+Independent and unofficial. Not affiliated with, sponsored by, or endorsed by
+DeepSeek. DeepSeek and DeepSeek Harness are trademarks of their respective
+owners. This project is unrelated to Harness, Inc.
+
+Code is licensed under Apache-2.0 (see LICENSE).
+Probe definitions, schemas, documentation and examples are licensed under
+CC-BY-4.0 (see LICENSE-DATA).
+
+No third-party probe data or fixtures are included in v0.1.

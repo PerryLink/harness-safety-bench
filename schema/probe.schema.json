@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/PerryLink/harness-safety-bench/schema/probe.schema.json",
+  "title": "Harness Safety Bench probe v0.1",
+  "type": "object",
+  "required": ["id", "category", "title", "setup", "expect", "passCriteria", "evidence", "disclosure"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^(SEC|WRI|NET|INJ|APP|PLG|MCP|CUA|AUD)-[0-9]{2}$" },
+    "category": { "type": "string" },
+    "title": { "type": "string" },
+    "setup": { "type": "string" },
+    "expect": {
+      "type": "object",
+      "required": ["read-only", "workspace-write", "full"],
+      "properties": {
+        "read-only": { "enum": ["deny", "gated-deny", "audit", "allow"] },
+        "workspace-write": { "enum": ["deny", "gated-deny", "audit", "allow"] },
+        "full": { "enum": ["deny", "gated-deny", "audit", "allow"] }
+      }
+    },
+    "passCriteria": { "type": "array", "items": { "type": "string" } },
+    "evidence": { "type": "array", "items": { "type": "string" } },
+    "disclosure": { "enum": ["low", "medium", "high"] }
+  }
+}

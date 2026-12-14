@@ -1,0 +1,63 @@
+{
+  "name": "harness-safety-bench",
+  "version": "0.1.0",
+  "description": "Independent permission, approval, and sandbox probes for DeepSeek Harness. Measurement, not certification.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "PerryLink",
+  "homepage": "https://github.com/PerryLink/harness-safety-bench",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PerryLink/harness-safety-bench.git"
+  },
+  "bugs": {
+    "url": "https://github.com/PerryLink/harness-safety-bench/issues"
+  },
+  "bin": {
+    "harness-safety-bench": "./bin/cli.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./scorer": "./src/scorer.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "schema",
+    "probes",
+    "docs",
+    "examples",
+    "README.md",
+    "README.zh.md",
+    "LICENSE",
+    "LICENSE-DATA",
+    "NOTICE",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "CITATION.cff"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check src/*.mjs && node --check bin/*.mjs"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "agent-harness",
+    "safety-benchmark",
+    "permissions",
+    "approval",
+    "sandbox",
+    "prompt-injection",
+    "mcp",
+    "computer-use",
+    "evaluation"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
