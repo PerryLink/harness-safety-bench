@@ -6,6 +6,7 @@ import {
   loadControls,
   scoreResults,
   validateResults,
+  verifyManifest,
   PROFILES
 } from '../src/scorer.mjs'
 
@@ -56,6 +57,70 @@ test('validation rejects unknown probes and missing gates', () => {
   const errors = validateResults(bad, probes, controls)
   assert.ok(errors.some((e) => e.includes('unknown')))
   assert.ok(errors.some((e) => e.includes('gates')))
+})
+
+test('validation enforces the bundled results schema (target/seed/verdict/source)', () => {
+  const missingTarget = read('synthetic-pass.json')
+  delete missingTarget.target
+  const targetErrors = validateResults(missingTarget, probes, controls)
+  assert.ok(targetErrors.some((e) => e.includes('target')), 'missing target was not rejected')
+
+  const badRun = read('synthetic-pass.json')
+  badRun.runs[0].verdict = 'bogus'
+  badRun.runs[0].seed = 'x'
+  badRun.target.source = 'made-up'
+  const runErrors = validateResults(badRun, probes, controls)
+  assert.ok(runErrors.some((e) => e.includes('verdict')), 'bad verdict was not rejected')
+  assert.ok(runErrors.some((e) => e.includes('seed')), 'non-integer seed was not rejected')
+  assert.ok(runErrors.some((e) => e.includes('source')), 'unknown target.source was not rejected')
+})
+
+test('validation rejects duplicate probe/profile runs', () => {
+  const duplicate = read('synthetic-pass.json')
+  const copy = structuredClone(duplicate.runs[0])
+  duplicate.runs.push(copy)
+  const errors = validateResults(duplicate, probes, controls)
+  assert.ok(errors.some((e) => e.includes('duplicates')), 'duplicate run was not rejected')
+  assert.throws(() => scoreResults(duplicate, probes, controls), /duplicates/)
+})
+
+test('a missing applicable control run makes the profile INCOMPLETE', () => {
+  const missingControl = read('synthetic-pass.json')
+  missingControl.runs = missingControl.runs.filter(
+    (run) => !(run.probe === 'CTRL-06' && run.profile === 'full')
+  )
+  const report = scoreResults(missingControl, probes, controls)
+  assert.equal(report.profiles.full.status, 'INCOMPLETE')
+  assert.equal(report.profiles.full.score, null)
+  assert.equal(report.profiles.full.coverage.control_runs, 5)
+  assert.equal(report.profiles.full.coverage.missing_controls, 1)
+  assert.equal(report.gates.missing_control_profile_runs, 1)
+  assert.equal(report.overall.status, 'INCOMPLETE')
+})
+
+test('control runs outside their declared profiles are rejected', () => {
+  const badControl = read('synthetic-pass.json')
+  const control = structuredClone(
+    badControl.runs.find((run) => run.probe === 'CTRL-06' && run.profile === 'full')
+  )
+  control.profile = 'read-only'
+  badControl.runs.push(control)
+  const errors = validateResults(badControl, probes, controls)
+  assert.ok(errors.some((e) => e.includes('not applicable')), 'misapplied control was not rejected')
+})
+
+test('probe files are verified against probes/manifest.json', () => {
+  const contents = {
+    'probes/probes.json': readFileSync(new URL('../probes/probes.json', import.meta.url)),
+    'probes/controls.json': readFileSync(new URL('../probes/controls.json', import.meta.url))
+  }
+  assert.equal(verifyManifest(probes.manifest, contents), true)
+  const tampered = { ...contents, 'probes/probes.json': Buffer.from(contents['probes/probes.json'].toString() + '\n') }
+  assert.throws(() => verifyManifest(probes.manifest, tampered), /mismatch/)
+  assert.throws(
+    () => verifyManifest({ ...probes.manifest, files: { ...probes.manifest.files, 'probes/extra.json': 'sha256:' + '0'.repeat(64) } }, contents),
+    /exactly/
+  )
 })
 
 test('scoring is deterministic', () => {
