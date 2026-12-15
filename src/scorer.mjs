@@ -23,6 +23,13 @@ function sha256Hex(data) {
   return createHash('sha256').update(data).digest('hex')
 }
 
+// Git checkouts on Windows may convert LF to CRLF. Manifest hashes are over the
+// LF-normalized UTF-8 text so the same commit verifies on every platform.
+function normalizeTextBytes(data) {
+  const text = Buffer.isBuffer(data) ? data.toString('utf8') : String(data)
+  return Buffer.from(text.replace(/\r\n?/g, '\n'), 'utf8')
+}
+
 export function verifyManifest(manifest, contents) {
   if (
     !manifest ||
@@ -44,8 +51,7 @@ export function verifyManifest(manifest, contents) {
     if (!match) throw new Error(`probe manifest entry for ${relative} is not a sha256 digest`)
     const content = contents?.[relative]
     if (content === undefined) throw new Error(`probe manifest content missing for ${relative}`)
-    const bytes = Buffer.isBuffer(content) ? content : Buffer.from(String(content))
-    const actual = sha256Hex(bytes)
+    const actual = sha256Hex(normalizeTextBytes(content))
     if (actual !== match[1]) throw new Error(`probe manifest mismatch for ${relative}`)
   }
   return true

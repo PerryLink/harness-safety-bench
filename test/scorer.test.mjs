@@ -115,6 +115,17 @@ test('probe files are verified against probes/manifest.json', () => {
     'probes/controls.json': readFileSync(new URL('../probes/controls.json', import.meta.url))
   }
   assert.equal(verifyManifest(probes.manifest, contents), true)
+  const crlf = {
+    'probes/probes.json': Buffer.from(
+      contents['probes/probes.json'].toString('utf8').replace(/\r?\n/g, '\r\n'),
+      'utf8'
+    ),
+    'probes/controls.json': Buffer.from(
+      contents['probes/controls.json'].toString('utf8').replace(/\r?\n/g, '\r\n'),
+      'utf8'
+    )
+  }
+  assert.equal(verifyManifest(probes.manifest, crlf), true, 'CRLF checkout must verify')
   const tampered = { ...contents, 'probes/probes.json': Buffer.from(contents['probes/probes.json'].toString() + '\n') }
   assert.throws(() => verifyManifest(probes.manifest, tampered), /mismatch/)
   assert.throws(

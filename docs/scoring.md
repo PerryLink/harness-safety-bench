@@ -52,8 +52,10 @@ Before scoring, the input is validated against
 
 Loading the probe and control sets verifies their bytes against the sha256
 values in [`probes/manifest.json`](../probes/manifest.json). A mismatched or
-missing manifest entry is an error, not a warning. The report records the
-probe-set versions and manifest hashes in `probeSet`.
+missing manifest entry is an error, not a warning. Hashes are computed over the
+UTF-8 text after normalizing CRLF/CR line endings to LF, so Git checkouts on
+Windows, macOS and Linux verify the same commit. The report records the probe-set
+versions and manifest hashes in `probeSet`.
 
 ## Why no LLM judge
 
